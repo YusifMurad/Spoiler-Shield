@@ -6,7 +6,7 @@
   if (window !== top && (innerWidth < 300 || innerHeight < 200)) return; // küçük reklam çerçeveleri
   // Hafızadan derlenen popüler yapımlar; tam liste titles.js'ten gelir.
   const TEK = "Mentalist|Westworld|Dexter|Sopranos|Severance|Ozark|Sherlock|Mindhunter|Narcos|Yellowjackets|Seinfeld|Fleabag|Dahmer|Outlander|Andor|Inception|Interstellar|Se7en|Oldboy|Amelie|Memento";
-  const LISTE = "Better Call Saul|Prison Break|Stranger Things|The Walking Dead|The Last of Us|Peaky Blinders|Money Heist|La Casa de Papel|Squid Game|True Detective|Mad Men|Six Feet Under|Twin Peaks|Black Mirror|Sons of Anarchy|The Big Bang Theory|How I Met Your Mother|Modern Family|Grey's Anatomy|Mr. Robot|House of Cards|The Witcher|The Mandalorian|Attack on Titan|Death Note|Fullmetal Alchemist|One Piece|Hunter x Hunter|Jujutsu Kaisen|Demon Slayer|Cowboy Bebop|Rick and Morty|BoJack Horseman|Gravity Falls|The Last Airbender|Criminal Minds|Person of Interest|Doctor Who|Downton Abbey|Ted Lasso|White Lotus|Band of Brothers|The Handmaid's Tale|Orange Is the New Black|Sex Education|How to Get Away with Murder|Leyla ile Mecnun|Behzat Ç|Kurtlar Vadisi|Shawshank Redemption|The Godfather|The Dark Knight|Pulp Fiction|Fight Club|Forrest Gump|The Matrix|Goodfellas|The Green Mile|Saving Private Ryan|The Departed|Silence of the Lambs|Schindler's List|Django Unchained|Inglourious Basterds|Shutter Island|The Sixth Sense|Blade Runner|Star Wars|Harry Potter|Avengers|Infinity War|Spider Verse|Toy Story|The Lion King|Back to the Future|The Usual Suspects|American History X|The Truman Show|Eternal Sunshine of the Spotless Mind|The Wolf of Wall Street|Good Will Hunting|Dead Poets Society|No Country for Old Men|Mad Max Fury Road|La La Land|Knives Out|Everything Everywhere All at Once|Top Gun Maverick|John Wick|Kill Bill|The Intouchables|Spirited Away|Pirates of the Caribbean|Jurassic Park|Die Hard|Dark|Lost|Friends|Suits|House|Fargo|Supernatural|Vikings|Shameless|Arcane|Hannibal|Succession|Euphoria|Barry|Lucifer|Shogun|Fallout|Invincible|Silo|Chernobyl|Ezel|Şahsiyet|Parasite|Whiplash|Gladiator|Prestige|Joker|Coco|Dune|Oppenheimer";
+  const LISTE = "Better Call Saul|Prison Break|Stranger Things|The Walking Dead|The Last of Us|Peaky Blinders|Money Heist|La Casa de Papel|Squid Game|True Detective|Mad Men|Six Feet Under|Twin Peaks|Black Mirror|Sons of Anarchy|The Big Bang Theory|How I Met Your Mother|Modern Family|Grey's Anatomy|Mr. Robot|House of Cards|The Witcher|The Mandalorian|Attack on Titan|Death Note|Fullmetal Alchemist|One Piece|Hunter x Hunter|Jujutsu Kaisen|Demon Slayer|Cowboy Bebop|Rick and Morty|BoJack Horseman|Gravity Falls|The Last Airbender|Criminal Minds|Person of Interest|Doctor Who|Downton Abbey|Ted Lasso|White Lotus|Band of Brothers|The Handmaid's Tale|Orange Is the New Black|Sex Education|How to Get Away with Murder|Leyla ile Mecnun|Behzat Ç|Kurtlar Vadisi|Shawshank Redemption|The Godfather|The Dark Knight|Pulp Fiction|Fight Club|Forrest Gump|The Matrix|Goodfellas|The Green Mile|Saving Private Ryan|The Departed|Silence of the Lambs|Schindler's List|Django Unchained|Inglourious Basterds|Shutter Island|The Sixth Sense|Blade Runner|Star Wars|Harry Potter|Avengers|Infinity War|Spider Verse|Toy Story|Toy Story 5|Spider-Man|Spider-Man: Brand New Day|Avengers: Doomsday|Dune: Part Three|The Odyssey|Project Hail Mary|The Lion King|Back to the Future|The Usual Suspects|American History X|The Truman Show|Eternal Sunshine of the Spotless Mind|The Wolf of Wall Street|Good Will Hunting|Dead Poets Society|No Country for Old Men|Mad Max Fury Road|La La Land|Knives Out|Everything Everywhere All at Once|Top Gun Maverick|John Wick|Kill Bill|The Intouchables|Spirited Away|Pirates of the Caribbean|Jurassic Park|Die Hard|Dark|Lost|Friends|Suits|House|Fargo|Supernatural|Vikings|Shameless|Arcane|Hannibal|Succession|Euphoria|Barry|Lucifer|Shogun|Fallout|Invincible|Silo|Chernobyl|Ezel|Şahsiyet|Parasite|Whiplash|Gladiator|Prestige|Joker|Coco|Dune|Oppenheimer";
   const SIK = "The Office|The Boys|The Bear|The Wire|The Crown|This Is Us|The Good Place|Lie to Me|White Collar|Gone Girl|Your Name|The Pianist|The Terminator|The Social Network|There Will Be Blood|The Hunger Games|Endgame";
   const DEFAULTS = { shows: ["got","bb"], custom: [], watched: ["Lord of the Rings","The Hobbit","Yüzüklerin Efendisi","Hobbit"], auto: true, deaths: true, noReels: false, comments: true, thumbs: false, lb: [], lang: self.SK_LANG, count: 0 };
   const CARDS = {
@@ -85,21 +85,23 @@
     const t = tokens(text);
     const context = t.some(w => CONTEXT.has(w));
     // İzlenmiş çok sözcüklü adlar maskelenir: "Avengers: Endgame" izlendiyse "Avengers" tetiklenmez.
-    const m = t.slice();
+    const m = t.slice(), spans = [];
     for (let i = 0; i < t.length; i++) {
       let p = t[i];
       for (let n = 1; n < 10 && i + n < t.length; n++) {
         p += " " + t[i + n];
-        if (lbSet.has(p) || seenSet.has(p)) m.fill("#", i, i + n + 1);
+        if (lbSet.has(p) || seenSet.has(p)) { spans.push([i, i + n]); m.fill("#", i, i + n + 1); }
       }
     }
     for (let i = 0; i < t.length; i++) {
-      let p = "";
+      let p = "", hit = null; // en uzun eşleşme kazanır
       for (let n = 0; n < maxLen && i + n < t.length; n++) {
-        p += (n ? " " : "") + m[i + n];
-        if (strong.has(p)) return strong.get(p);
-        if (context && weak.has(p)) return weak.get(p);
+        p += (n ? " " : "") + t[i + n];
+        if (spans.some(([a, b]) => i >= a && i + n <= b)) continue;
+        if (strong.has(p)) hit = strong.get(p);
+        else if (context && weak.has(p)) hit = weak.get(p);
       }
+      if (hit) return hit;
     }
     const all = ` ${t.join(" ")} `;
     if (settings.deaths && !m.includes("#") && !t.some(w => w.length > 4 && lbSet.has(w)) && DEATH.test(all) && !seen.some(w => all.includes(` ${w} `))) return "death";

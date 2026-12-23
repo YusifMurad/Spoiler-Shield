@@ -20,7 +20,8 @@ def satirlar(ad):
         yield from csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
 
 iyi = {r["tconst"] for r in satirlar("title.ratings")
-       if float(r["averageRating"]) >= MIN_PUAN and int(r["numVotes"]) >= MIN_OY}
+       if int(r["numVotes"]) >= 50000   # çok bilinenler puanı ne olursa olsun
+       or (float(r["averageRating"]) >= MIN_PUAN and int(r["numVotes"]) >= MIN_OY)}
 yapim = {r["tconst"]: [r["primaryTitle"], r["originalTitle"]]
          for r in satirlar("title.basics") if r["tconst"] in iyi and r["titleType"] in TURLER}
 oylar = {r["tconst"] for r in satirlar("title.ratings") if int(r["numVotes"]) >= 100000}
