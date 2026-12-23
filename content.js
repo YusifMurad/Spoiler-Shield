@@ -31,8 +31,10 @@
     (site ? `:is(${cardSel}):not([data-sk="temiz"]){visibility:hidden!important}` : "") +
     'html:not(.sk-izin) :is([data-sk="spoiler"],[data-sk="spoiler"] *,[data-sk="bekle"],[data-sk="bekle"] *){visibility:hidden!important}' +
     'html.sk-reel video{visibility:hidden!important}html.sk-reel [data-sk="temiz"] video{visibility:visible!important}' +
-    "#sk-perde{position:fixed;inset:0;z-index:2147483647;background:#14213d;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font:20px system-ui;text-align:center;visibility:visible!important}" +
-    "#sk-perde button{font:16px system-ui;min-width:220px;padding:10px;border:0;border-radius:6px;background:#fca311;color:#14213d;cursor:pointer;visibility:visible!important}";
+    "#sk-perde{position:fixed;inset:0;z-index:2147483647;background:#0f1a33;color:#fff;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:24px;font:600 22px/1.35 system-ui,sans-serif;text-align:center;visibility:visible!important}" +
+    "#sk-perde::before{content:'';width:56px;height:64px;margin-bottom:8px;background:#fca311;clip-path:polygon(50% 0,100% 18%,95% 66%,78% 86%,50% 100%,22% 86%,5% 66%,0 18%)}" +
+    "#sk-perde button{font:600 15px system-ui,sans-serif;width:min(280px,90%);padding:12px;border:1px solid #4a5a82;border-radius:8px;background:transparent;color:#fff;cursor:pointer;visibility:visible!important}" +
+    "#sk-perde button:first-of-type{background:#fca311;border-color:#fca311;color:#14213d}#sk-perde button:hover{filter:brightness(1.2)}";
   root.classList.add("sk-bekle");
   root.classList.toggle("sk-reel", isReel());
   root.appendChild(style);

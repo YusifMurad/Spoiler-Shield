@@ -1,36 +1,56 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <style>
-:root{color-scheme:light dark}
-body{width:340px;margin:0 auto;font:14px system-ui}
-header{background:#14213d;color:#fff;padding:16px}
-h1{font-size:19px;margin:0 0 4px}
-main{padding:12px 16px}
-label{display:flex;justify-content:space-between;gap:12px;margin:9px 0}
-label.col{flex-direction:column;gap:4px}
-input{accent-color:#fca311}
-textarea{height:70px;font:inherit}
-button{width:100%;padding:10px;border:0;border-radius:6px;background:#fca311;color:#14213d;font:600 14px system-ui;cursor:pointer}
-a{color:inherit}
+:root{color-scheme:light dark;--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mute:#5b6478;--line:#dde2ec;--accent:#fca311;--head:#14213d}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1626;--panel:#18223a;--ink:#eef1f8;--mute:#9aa5bd;--line:#2a3654;--head:#182646}}
+body{width:360px;margin:0;font:13.5px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;background:var(--head);color:#fff;padding:14px 16px;border-bottom:3px solid var(--accent)}
+header img{width:40px;height:40px}h1{font-size:18px;margin:0}#info{font-size:12px;color:#c3cbe0}
+main{padding:2px 12px 0}
+h2{font-size:13px;margin:14px 4px 6px;color:var(--mute);font-weight:600}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0}
+label+label,label+p,p+label{border-top:1px solid var(--line)}
+label.col{flex-direction:column;align-items:stretch;gap:6px}
+input[type=checkbox]{appearance:none;flex:none;width:34px;height:20px;margin:0;border-radius:10px;background:radial-gradient(circle at 10px 10px,#fff 7px,transparent 8px) #9aa3b5;cursor:pointer}
+input[type=checkbox]:checked{background:radial-gradient(circle at 24px 10px,#fff 7px,transparent 8px) var(--accent)}
+select,textarea,#check{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{height:66px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#result{margin:0 0 8px;font-weight:600;border:0}#result:empty{display:none}
+p{margin:0;padding:9px 0}a{color:inherit;font-weight:600}
+footer{position:sticky;bottom:0;background:var(--bg);padding:10px 12px}
+button{width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:#14213d;font:600 14px system-ui;cursor:pointer}
+button:hover{filter:brightness(1.07)}
 </style>
-<header><h1 data-en="Spoiler Shield">Spoiler Kalkanı</h1><div id="info"></div></header>
+<header><img src="icon128.png" alt=""><div><h1 data-en="Spoiler Shield">Spoiler Kalkanı</h1><div id="info"></div></div></header>
 <main>
+<section>
 <label>Dil / Language <select id="lang"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+</section>
+<h2 data-en="What to block">Neler engellensin</h2>
+<section>
 <label data-en="Game of Thrones universe">Game of Thrones evreni <input type="checkbox" value="got" class="show"></label>
 <label data-en="Breaking Bad universe">Breaking Bad evreni <input type="checkbox" value="bb" class="show"></label>
 <label data-en="Auto “Not interested”">Otomatik “İlgilenmiyorum” <input type="checkbox" id="auto"></label>
 <label data-en="Block death and ending titles">Ölüm ve final başlıklarını engelle <input type="checkbox" id="deaths"></label>
+</section>
+<h2 data-en="Videos">Videolar</h2>
+<section>
 <label data-en="Turn off Reels and Shorts">Reels ve Shorts’u tamamen kapat <input type="checkbox" id="noReels"></label>
 <label data-en="Hide YouTube comments">YouTube yorumlarını gizle <input type="checkbox" id="comments"></label>
 <label data-en="Hide YouTube thumbnails">YouTube küçük resimlerini gizle <input type="checkbox" id="thumbs"></label>
+</section>
+<h2 data-en="Your lists">Listelerin</h2>
+<section>
 <label class="col" data-en="Test a title on this tab">Bu sekmede bir ad dene<input id="check" placeholder="Kill Bill"></label>
 <p id="result" role="status"></p>
 <label class="col" data-en="Series I have watched (one per line)">İzlediğim diziler (her satıra bir ad)<textarea id="watched"></textarea></label>
 <label class="col" data-en="Also block">Ayrıca engelle<textarea id="custom"></textarea></label>
 <p><a href="import.html" target="_blank" data-en="Import watched films from Letterboxd">İzlediğim filmleri Letterboxd’dan aktar</a></p>
-<button id="save" data-en="Save">Kaydet</button>
-<p id="status" role="status"></p>
+</section>
 </main>
+<footer><button id="save" data-en="Save">Kaydet</button><p id="status" role="status"></p></footer>
 <script src="lang.js"></script>
 <script src="titles.js"></script>
 <script src="popup.js"></script>
