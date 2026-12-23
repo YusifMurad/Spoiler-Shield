@@ -8,7 +8,7 @@
   const TEK = "Mentalist|Westworld|Dexter|Sopranos|Severance|Ozark|Sherlock|Mindhunter|Narcos|Yellowjackets|Seinfeld|Fleabag|Dahmer|Outlander|Andor|Inception|Interstellar|Se7en|Oldboy|Amelie|Memento";
   const LISTE = "Better Call Saul|Prison Break|Stranger Things|The Walking Dead|The Last of Us|Peaky Blinders|Money Heist|La Casa de Papel|Squid Game|True Detective|Mad Men|Six Feet Under|Twin Peaks|Black Mirror|Sons of Anarchy|The Big Bang Theory|How I Met Your Mother|Modern Family|Grey's Anatomy|Mr. Robot|House of Cards|The Witcher|The Mandalorian|Attack on Titan|Death Note|Fullmetal Alchemist|One Piece|Hunter x Hunter|Jujutsu Kaisen|Demon Slayer|Cowboy Bebop|Rick and Morty|BoJack Horseman|Gravity Falls|The Last Airbender|Criminal Minds|Person of Interest|Doctor Who|Downton Abbey|Ted Lasso|White Lotus|Band of Brothers|The Handmaid's Tale|Orange Is the New Black|Sex Education|How to Get Away with Murder|Leyla ile Mecnun|Behzat Ç|Kurtlar Vadisi|Shawshank Redemption|The Godfather|The Dark Knight|Pulp Fiction|Fight Club|Forrest Gump|The Matrix|Goodfellas|The Green Mile|Saving Private Ryan|The Departed|Silence of the Lambs|Schindler's List|Django Unchained|Inglourious Basterds|Shutter Island|The Sixth Sense|Blade Runner|Star Wars|Harry Potter|Avengers|Infinity War|Spider Verse|Toy Story|Toy Story 5|Spider-Man|Spider-Man: Brand New Day|Avengers: Doomsday|Dune: Part Three|The Odyssey|Project Hail Mary|The Lion King|Back to the Future|The Usual Suspects|American History X|The Truman Show|Eternal Sunshine of the Spotless Mind|The Wolf of Wall Street|Good Will Hunting|Dead Poets Society|No Country for Old Men|Mad Max Fury Road|La La Land|Knives Out|Everything Everywhere All at Once|Top Gun Maverick|John Wick|Kill Bill|The Intouchables|Spirited Away|Pirates of the Caribbean|Jurassic Park|Die Hard|Dark|Lost|Friends|Suits|House|Fargo|Supernatural|Vikings|Shameless|Arcane|Hannibal|Succession|Euphoria|Barry|Lucifer|Shogun|Fallout|Invincible|Silo|Chernobyl|Ezel|Şahsiyet|Parasite|Whiplash|Gladiator|Prestige|Joker|Coco|Dune|Oppenheimer";
   const SIK = "The Office|The Boys|The Bear|The Wire|The Crown|This Is Us|The Good Place|Lie to Me|White Collar|Gone Girl|Your Name|The Pianist|The Terminator|The Social Network|There Will Be Blood|The Hunger Games|Endgame";
-  const DEFAULTS = { shows: ["got","bb"], custom: [], watched: ["Lord of the Rings","The Hobbit","Yüzüklerin Efendisi","Hobbit"], auto: true, deaths: true, noReels: false, comments: true, thumbs: false, lb: [], lang: self.SK_LANG, count: 0 };
+  const DEFAULTS = { shows: ["got","bb"], custom: [], watched: ["Lord of the Rings","The Hobbit","Yüzüklerin Efendisi","Hobbit"], deaths: true, noReels: false, comments: true, thumbs: false, lb: [], lang: self.SK_LANG, count: 0 };
   const CARDS = {
     "youtube.com": "ytd-rich-item-renderer,ytd-video-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,yt-lockup-view-model,ytm-shorts-lockup-view-model,ytd-comment-thread-renderer,.ytp-videowall-still,.ytp-ce-element,ytd-miniplayer,ytd-playlist-panel-video-renderer,ytd-notification-renderer,ytd-macro-markers-list-item-renderer,ytd-playlist-renderer,ytd-radio-renderer,ytd-movie-renderer,ytd-channel-renderer,ytd-universal-watch-card-renderer,ytd-backstage-post-thread-renderer,.ytp-tooltip,.ytp-chapter-container,yt-suggestion-component,.sbsb_a li",
     "x.com": 'article[data-testid="tweet"],[data-testid="trend"]',
@@ -123,24 +123,20 @@
   const NO = /not interested|ilgilenmiyorum|ilgimi çekmiyor|non mi interessa|hide post|gönderiyi gizle|show less|daha az göster/;
   const SOCIAL = ["youtube.com","x.com","instagram.com","facebook.com","threads.net","threads.com"];
   let queue = Promise.resolve();
-  const done = new WeakMap();
 
   function notInterested(card) {
-    const id = card.textContent;
-    if (!settings.auto || !SOCIAL.includes(site) || done.get(card) === id || card.matches("ytd-comment-thread-renderer,[data-testid='trend']")) return queue;
-    done.set(card, id);
     queue = queue.then(async () => {
       let btn = card.querySelector(MENU);
-      if (!btn) return;
+      if (!btn) return false;
       btn = btn.closest("button,[role='button']") || btn.parentElement;
       btn.click();
       await sleep(600);
       const items = document.querySelectorAll('[role="menuitem"],[role="dialog"] button,[role="dialog"] [role="button"],ytd-menu-service-item-renderer,yt-list-item-view-model');
       const hit = [...items].find(i => NO.test((i.textContent || "").toLocaleLowerCase("tr")) || NO.test((i.textContent || "").toLowerCase()));
-      if (hit) { (hit.querySelector("button,tp-yt-paper-item") || hit).click(); bump(); }
+      if (hit) { (hit.querySelector("button,tp-yt-paper-item") || hit).click(); bump(); await sleep(500); return true; }
       else document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", keyCode: 27, bubbles: true }));
-      await sleep(500);
-    }).catch(() => {});
+      return false;
+    }).catch(() => false);
     return queue;
   }
 
@@ -164,8 +160,8 @@
   const shut = () => [T("Hemen kapat", "Close now"), () => chrome.runtime.sendMessage("close-tab")];
 
   // ---- Reels / Shorts: kontrol edilmeden hiçbir video görünmez ve oynamaz ----
-  const paused = new WeakSet(), since = new WeakMap(), skipped = new WeakMap();
-  let busy = false;
+  const paused = new WeakSet(), since = new WeakMap(), opened = new WeakMap();
+  let busy = false, reelEl = null;
   function box(v) {
     const short = v.closest("ytd-reel-video-renderer");
     if (short) return short;
@@ -180,17 +176,15 @@
     if (isReel() && !v.closest('[data-sk="temiz"]')) hold(v);
   }, true);
 
-  async function skip(el) {
+  async function skip(el, del) {
     busy = true;
-    skipped.set(el, el.textContent);
-    curtain(T("Spoiler atlanıyor…", "Skipping spoiler…"));
-    await notInterested(el);
+    curtain(null);
+    if (del) await notInterested(el);
     const next = document.querySelector("#navigation-button-down button");
     if (next) next.click();
     else [...document.querySelectorAll("video")].find(v => !el.contains(v) && el.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING)?.scrollIntoView({ block: "center" });
     await sleep(900);
     busy = false;
-    curtain(null);
     scan();
   }
 
@@ -204,7 +198,7 @@
       const el = box(v), text = cardText(el), r = v.getBoundingClientRect();
       let s = since.get(el);
       if (!s || s.text !== text) since.set(el, s = { text, at: Date.now() });
-      if (find(text)) el.dataset.sk = "spoiler";
+      if (find(text) && opened.get(el) !== location.pathname) el.dataset.sk = "spoiler";
       else if (text.trim().length > 3 && Date.now() - s.at > 500) el.dataset.sk = "temiz";
       else { el.dataset.sk = "bekle"; timer ||= setTimeout(() => { timer = 0; scan(); }, 550); }
       if (el.dataset.sk !== "temiz") hold(v);
@@ -212,7 +206,14 @@
       const d = Math.abs(r.top + r.height / 2 - innerHeight / 2);
       if (d < best) { best = d; current = el; }
     }
-    if (current?.dataset.sk === "spoiler" && !busy && skipped.get(current) !== current.textContent) skip(current);
+    if (busy) return;
+    reelEl = current;
+    const why = current?.dataset.sk === "spoiler" && find(cardText(current));
+    if (!why) return curtain(null);
+    curtain(`Spoiler: ${why}`, [back(),
+      [T("Göster", "Show"), () => { opened.set(reelEl, location.pathname); curtain(null); scan(); }],
+      [T("Geç", "Skip"), () => skip(reelEl, false)],
+      [T("Sil (İlgilenmiyorum)", "Delete (Not interested)"), () => skip(reelEl, true)]]);
   }
 
   // ---- Normal sayfalar ve akışlar ----
@@ -270,17 +271,66 @@
     await sleep(300);
     document.querySelector("yt-confirm-dialog-renderer #confirm-button button")?.click();
   }
+  // Akıştaki spoiler kartı: nedenini yazar, kararı kullanıcıya bırakır.
+  const NOBOX = "[role=option],ytd-comment-thread-renderer,ytd-miniplayer,.ytp-ce-element,.ytp-videowall-still,[data-testid='trend']";
+  const idOf = el => el.querySelector("a[href]")?.getAttribute("href") || "";
+  function panel(el, state, why) {
+    let host = el.querySelector(":scope > sk-kart");
+    if (!state) return host?.remove();
+    if (!host) { host = document.createElement("sk-kart"); host.attachShadow({ mode: "open" }); el.appendChild(host); }
+    if (host.skState === state + why) return;
+    host.skState = state + why;
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    host.style.cssText = "visibility:visible!important;position:absolute;z-index:2000;" + (state === "open" ? "top:6px;left:6px" : "top:0;right:0;bottom:0;left:0;display:flex");
+    host.onclick = e => { e.preventDefault(); e.stopPropagation(); };
+    const box = document.createElement("div");
+    box.style.cssText = "flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;padding:8px;border-radius:12px;font:600 14px system-ui;color:#fff;" + (state === "open" ? "" : "background:#14213d");
+    const button = (label, fn) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.style.cssText = "font:600 13px system-ui;padding:8px 14px;border:0;border-radius:8px;background:#fca311;color:#14213d;cursor:pointer";
+      b.onclick = e => { e.preventDefault(); e.stopPropagation(); fn(); };
+      box.appendChild(b);
+    };
+    if (state !== "open") {
+      const msg = document.createElement("div");
+      msg.style.cssText = "width:100%;text-align:center";
+      msg.textContent = state === "gone" ? T("Silindi", "Deleted") : `Spoiler: ${why === "death" ? T("ölüm veya final başlığı", "death or ending title") : why}`;
+      box.appendChild(msg);
+    }
+    if (state === "hidden") {
+      button(T("Göster", "Show"), () => {
+        opened.set(el, idOf(el));
+        el.setAttribute("data-sk-ac", "");
+        [el, ...el.querySelectorAll('[data-sk="spoiler"]')].forEach(x => x.dataset.sk = "temiz");
+        panel(el, "open", why);
+      });
+      button(T("Sil", "Delete"), async () => panel(el, await notInterested(el) ? null : "gone", why));
+    } else if (state === "open") {
+      button(T("Gizle", "Hide"), () => { el.removeAttribute("data-sk-ac"); el.dataset.sk = "spoiler"; panel(el, "hidden", why); });
+    } else button(T("Geri al", "Undo"), () => panel(el, "hidden", why));
+    host.shadowRoot.replaceChildren(box);
+  }
   function check(el) {
     if (el.closest('[contenteditable="true"]')) return;
     const text = cardText(el);
     if (cache.get(el) === text) return;
     cache.set(el, text);
-    if (find(text)) {
+    const why = find(text);
+    const up = el.closest("[data-sk-ac]");
+    if (up && opened.get(up) !== idOf(up)) { up.removeAttribute("data-sk-ac"); panel(up, null); }
+    if (why && !el.closest("[data-sk-ac]")) {
       el.dataset.sk = "spoiler";
       el.querySelectorAll("video").forEach(v => v.pause());
-      if (el.matches("ytd-miniplayer")) closeMini(el); else notInterested(el);
-    } else if (text.trim().length > 3) el.dataset.sk = "temiz";
-    else delete el.dataset.sk;
+      if (el.matches("ytd-miniplayer")) closeMini(el);
+      else if (site && !el.matches(NOBOX) && !el.parentElement?.closest('[data-sk="spoiler"]')) {
+        el.querySelectorAll("sk-kart").forEach(h => h.parentElement !== el && h.remove());
+        panel(el, "hidden", why);
+      }
+    } else {
+      if (text.trim().length > 3) el.dataset.sk = "temiz"; else delete el.dataset.sk;
+      if (!el.hasAttribute("data-sk-ac")) panel(el, null);
+    }
   }
   const checkAll = () => { if (!isReel()) document.querySelectorAll(cardSel).forEach(check); };
   // Ekrana çizilmeden önce, bekletmeden: yalnızca değişen kartlar kontrol edilir.

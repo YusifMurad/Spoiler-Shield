@@ -1,10 +1,10 @@
 const $ = s => document.querySelector(s);
 const boxes = [...document.querySelectorAll(".show")];
-const FLAGS = ["auto", "deaths", "noReels", "comments", "thumbs"], LISTS = ["watched", "custom"];
+const FLAGS = ["deaths", "noReels", "comments", "thumbs"], LISTS = ["watched", "custom"];
 let lang = SK_LANG;
 const T = (tr, en) => lang === "en" ? en : tr;
 
-chrome.storage.local.get({ shows: ["got","bb"], custom: [], watched: ["Lord of the Rings","The Hobbit","Yüzüklerin Efendisi","Hobbit"], lb: [], lang: SK_LANG, auto: true, deaths: true, noReels: false, comments: true, thumbs: false, count: 0 }, s => {
+chrome.storage.local.get({ shows: ["got","bb"], custom: [], watched: ["Lord of the Rings","The Hobbit","Yüzüklerin Efendisi","Hobbit"], lb: [], lang: SK_LANG, deaths: true, noReels: false, comments: true, thumbs: false, count: 0 }, s => {
   lang = s.lang;
   $("#lang").value = lang;
   if (lang === "en") document.querySelectorAll("[data-en]").forEach(el => (el.tagName === "LABEL" ? el.firstChild : el).textContent = el.dataset.en + " ");

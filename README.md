@@ -16,7 +16,8 @@ I never want to be spoiled. Feeds, search results and short videos can reveal an
 
 * Warning screen with four choices: go back, continue, add to watched list, or close the page.
 * Hides matching cards on YouTube, X, Instagram, Facebook, Threads, Reddit and Google.
-* Checks Reels and Shorts before they play and skips spoilers.
+* Checks Reels and Shorts before they play and lets you show, skip or delete them.
+* Flagged videos show why they were hidden, with Show, Delete and Undo.
 * Imports watched films from a Letterboxd `watched.csv` file.
 * Optional extra title list built from IMDb datasets.
 * Options to hide YouTube comments and thumbnails, or turn off Reels and Shorts.
@@ -38,7 +39,7 @@ I never want to be spoiled. Feeds, search results and short videos can reveal an
 
 ## Privacy
 
-Your lists are stored in your browser. The extension has no server of its own. If automatic “Not interested” is on, it clicks that option on the site you are using.
+Your lists are stored in your browser. The extension has no server of its own. It clicks “Not interested” on a site only when you press Delete.
 
 ## Challenges Faced
 
