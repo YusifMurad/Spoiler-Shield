@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<style>
+:root{color-scheme:light dark}
+body{width:340px;margin:0 auto;font:14px system-ui}
+header{background:#14213d;color:#fff;padding:16px}
+h1{font-size:19px;margin:0 0 4px}
+main{padding:12px 16px}
+label{display:flex;justify-content:space-between;gap:12px;margin:9px 0}
+label.col{flex-direction:column;gap:4px}
+input{accent-color:#fca311}
+textarea{height:70px;font:inherit}
+button{width:100%;padding:10px;border:0;border-radius:6px;background:#fca311;color:#14213d;font:600 14px system-ui;cursor:pointer}
+a{color:inherit}
+</style>
+<header><h1 data-en="Spoiler Shield">Spoiler Kalkanı</h1><div id="info"></div></header>
+<main>
+<label>Dil / Language <select id="lang"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+<label data-en="Game of Thrones universe">Game of Thrones evreni <input type="checkbox" value="got" class="show"></label>
+<label data-en="Breaking Bad universe">Breaking Bad evreni <input type="checkbox" value="bb" class="show"></label>
+<label data-en="Auto “Not interested”">Otomatik “İlgilenmiyorum” <input type="checkbox" id="auto"></label>
+<label data-en="Block death and ending titles">Ölüm ve final başlıklarını engelle <input type="checkbox" id="deaths"></label>
+<label data-en="Turn off Reels and Shorts">Reels ve Shorts’u tamamen kapat <input type="checkbox" id="noReels"></label>
+<label data-en="Hide YouTube comments">YouTube yorumlarını gizle <input type="checkbox" id="comments"></label>
+<label data-en="Hide YouTube thumbnails">YouTube küçük resimlerini gizle <input type="checkbox" id="thumbs"></label>
+<label class="col" data-en="Test a title on this tab">Bu sekmede bir ad dene<input id="check" placeholder="Kill Bill"></label>
+<p id="result" role="status"></p>
+<label class="col" data-en="Series I have watched (one per line)">İzlediğim diziler (her satıra bir ad)<textarea id="watched"></textarea></label>
+<label class="col" data-en="Also block">Ayrıca engelle<textarea id="custom"></textarea></label>
+<p><a href="import.html" target="_blank" data-en="Import watched films from Letterboxd">İzlediğim filmleri Letterboxd’dan aktar</a></p>
+<button id="save" data-en="Save">Kaydet</button>
+<p id="status" role="status"></p>
+</main>
+<script src="lang.js"></script>
+<script src="titles.js"></script>
+<script src="popup.js"></script>
+</html>

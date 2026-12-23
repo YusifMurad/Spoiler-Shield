@@ -1,0 +1,5 @@
+publish.sh
+__pycache__/
+*.tmp
+*.zip
+*.csv
